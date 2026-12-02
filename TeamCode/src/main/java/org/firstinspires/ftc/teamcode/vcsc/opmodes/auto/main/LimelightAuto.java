@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.vcsc.opmodes.auto;
+package org.firstinspires.ftc.teamcode.vcsc.opmodes.auto.main;
 
 import static org.firstinspires.ftc.teamcode.vcsc.subsystems.Shared.SnakeColors;
 import static org.firstinspires.ftc.teamcode.vcsc.subsystems.Shared.rpmToTPS;
@@ -22,6 +22,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.vcsc.external.goBildaPrism.GoBildaPrismDriver;
+import org.firstinspires.ftc.teamcode.vcsc.opmodes.auto.AllAutoStates;
 import org.firstinspires.ftc.teamcode.vcsc.subsystems.alliance.AllianceColor;
 import org.firstinspires.ftc.teamcode.vcsc.subsystems.alliance.currentAlliance;
 import org.firstinspires.ftc.teamcode.vcsc.subsystems.posesystems.PoseConstants;
@@ -379,7 +380,7 @@ public class LimelightAuto extends OpMode {
 
                     ballStop.setPosition(0.9);
                 }
-                if (pathTimer.seconds() > 3) {
+                if (pathTimer.seconds() > 5) {
                     currentState = AllAutoStates.endShootTwoTip;
                     pathTimer.reset();
                 }

@@ -16,11 +16,14 @@ public enum AllAutoStates {
     getFromFlower,
     shootThreeStartTip,
     shootThreeEndTip,
-    goToFlowerTwoPath1, // to remove
     goToFlowerTwo,
+    goToFlowerTwoNoTip,
     grabFlowerTwo,
-    afterFlowerTwo,
+    afterFlowerTwoTip,
+    afterFlowerTwoNoTip,
     goToHalfOfParking,
+    goToFlowerTwoPath1,
+    afterFlowerTwo,
     goToFullParkingTip,
     goToFullParkingNoTip,
     end

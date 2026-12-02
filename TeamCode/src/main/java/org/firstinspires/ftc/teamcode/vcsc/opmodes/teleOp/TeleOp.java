@@ -115,7 +115,7 @@ public class TeleOp extends OpMode {
         follower.manual(
                 -gamepad1.left_stick_y,
                 -gamepad1.left_stick_x,
-                -gamepad1.right_stick_x * 0.5
+                -gamepad1.right_stick_x * 1.2
         );
 
         follower.update();
@@ -141,7 +141,7 @@ public class TeleOp extends OpMode {
                 ballStop.setPosition(0.9);
 
                 inner.setPower(-1);
-                intake.setPower(0);
+                intake.setPower(-1);
                 break;
             case IDLE:
                 ballStop.setPosition(0.7);
