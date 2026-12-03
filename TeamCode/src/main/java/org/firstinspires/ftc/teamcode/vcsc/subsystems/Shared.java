@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.vcsc.subsystems;
 
 import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.vcsc.external.goBildaPrism.Color;
 import org.firstinspires.ftc.teamcode.vcsc.external.goBildaPrism.GoBildaPrismDriver;
@@ -40,4 +41,26 @@ public class Shared {
     public static Pose MirrorPose(Pose pose) {
         return PoseConstants.p.of(144 - pose.x(), 144 - pose.y(), pose.heading() - 180);
     }
+
+    public enum PosTypeRamp {
+        UP,
+        DOWN,
+        WIGGLE
+    }
+
+    public static void frontRampPos(PosTypeRamp posTypeRamp, Servo frontramp) {
+        switch (posTypeRamp) {
+            case UP:
+                frontramp.setPosition(1);
+                break;
+            case DOWN:
+                frontramp.setPosition(0.45);
+                break;
+            case WIGGLE:
+                frontramp.setPosition(0.46);
+                break;
+        }
+    }
+
+
 }

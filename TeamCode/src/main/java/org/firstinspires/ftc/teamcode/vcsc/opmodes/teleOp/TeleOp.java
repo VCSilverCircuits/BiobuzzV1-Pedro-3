@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.vcsc.opmodes.teleOp;
 
 import static org.firstinspires.ftc.teamcode.vcsc.subsystems.Shared.SnakeColors;
+import static org.firstinspires.ftc.teamcode.vcsc.subsystems.Shared.frontRampPos;
 import static org.firstinspires.ftc.teamcode.vcsc.subsystems.Shared.rpmToTPS;
 
 import com.bylazar.configurables.annotations.Configurable;
@@ -18,6 +19,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.vcsc.external.goBildaPrism.GoBildaPrismDriver;
+import org.firstinspires.ftc.teamcode.vcsc.subsystems.Shared;
 import org.firstinspires.ftc.teamcode.vcsc.subsystems.alliance.currentAlliance;
 import org.firstinspires.ftc.teamcode.vcsc.subsystems.posesystems.PoseConstants;
 import org.firstinspires.ftc.teamcode.vcsc.subsystems.posesystems.PoseStorage;
@@ -36,6 +38,9 @@ public class TeleOp extends OpMode {
 
     private boolean rampToggle;
     private boolean rampWasLastPressed;
+
+    private boolean rpmChange;
+    private boolean rpmWasLastPressed;
 
     private boolean aimWasLastPressed;
     private boolean odoAimToggle;
@@ -67,6 +72,7 @@ public class TeleOp extends OpMode {
         OdoAim.auto();
 
         FlywheelConstants.setIsAuto(false);
+        FlywheelConstants.defaults();
 
         if (PoseStorage.autoEnd != null) {
             follower.setPose(PoseStorage.autoEnd);
@@ -94,7 +100,7 @@ public class TeleOp extends OpMode {
 
     @Override
     public void start() {
-        frontRamp.setPosition(1);
+        frontRampPos(Shared.PosTypeRamp.UP, frontRamp);
         ballStop.setPosition(0.7);
 
         hoodAngle.setPosition(0.38);
@@ -206,9 +212,9 @@ public class TeleOp extends OpMode {
         }
         rampWasLastPressed = gamepad1.y;
         if (rampToggle) {
-            frontRamp.setPosition(0.4);
+            frontRampPos(Shared.PosTypeRamp.DOWN, frontRamp);
         } else {
-            frontRamp.setPosition(0.9);
+            frontRampPos(Shared.PosTypeRamp.UP, frontRamp);
         }
 
         if (gamepad1.dpad_up && !aimWasLastPressed) {
@@ -225,6 +231,22 @@ public class TeleOp extends OpMode {
             follower.setPose(PoseConstants.p.of(2, 61, 270));
         }
         recalLastPressed = gamepad1.dpad_down;
+
+        /*
+        if (gamepad1.a && !rpmWasLastPressed) {
+            rpmChange = !rpmChange;
+        }
+        rpmWasLastPressed = gamepad1.a;
+        if (rpmChange) {
+            double snapshot = 0;
+            if (snapshot != 0) {
+                snapshot = flywheelRPM;
+            }
+            FlywheelConstants.defaults(snapshot + 50);
+        } else {
+            FlywheelConstants.defaults();
+        }
+        */
         // Controls ---------
 
         // Telemetry ---------
