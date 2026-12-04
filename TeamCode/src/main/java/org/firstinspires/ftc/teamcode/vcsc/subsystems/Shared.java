@@ -54,10 +54,10 @@ public class Shared {
                 frontramp.setPosition(1);
                 break;
             case DOWN:
-                frontramp.setPosition(0.45);
+                frontramp.setPosition(0.46);
                 break;
             case WIGGLE:
-                frontramp.setPosition(0.46);
+                frontramp.setPosition(0.47);
                 break;
         }
     }

@@ -232,7 +232,6 @@ public class TeleOp extends OpMode {
         }
         recalLastPressed = gamepad1.dpad_down;
 
-        /*
         if (gamepad1.a && !rpmWasLastPressed) {
             rpmChange = !rpmChange;
         }
@@ -246,7 +245,6 @@ public class TeleOp extends OpMode {
         } else {
             FlywheelConstants.defaults();
         }
-        */
         // Controls ---------
 
         // Telemetry ---------

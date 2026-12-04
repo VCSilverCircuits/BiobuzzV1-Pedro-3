@@ -115,7 +115,7 @@ public class LimelightAuto extends OpMode {
     private final Pose checkLimelightSegment2End = PoseConstants.p.of(18, 48.9034, 270);
     private final Pose shootTwoTipped = PoseConstants.p.of(46.6006, 119.5955, 90);
     private final Pose shootTwoTippedControl1 = PoseConstants.p.of(30.882, 87.8487, 0);
-    private final Pose flowerGrab = PoseConstants.p.of(46.728, 129.75, 90);
+    private final Pose flowerGrab = PoseConstants.p.of(48.7, 129.75, 90);
     private final Pose goOtherFlower1 = PoseConstants.p.of(22, 48, -180);
     private final Pose goOtherFlower1Control1 = PoseConstants.p.of(26.79, 104.91, 0);
     private final Pose goFowardAfterFlower = PoseConstants.p.of(7, 52, -180);
@@ -349,7 +349,7 @@ public class LimelightAuto extends OpMode {
                     alreadyChecked = true;
                 }*/
 
-                if (pathTimer.seconds() > 1) {
+                if (pathTimer.seconds() > 0.1) {
                     if (isTipped) {
                         flowerPosFlywheel();
                         currentState = AllAutoStates.goToShootPosTwoTip;
@@ -391,7 +391,7 @@ public class LimelightAuto extends OpMode {
 
                     ballStop.setPosition(0.9);
                 }
-                if (pathTimer.seconds() > 4) {
+                if (pathTimer.seconds() > 3) {
                     currentState = AllAutoStates.endShootTwoTip;
                     pathTimer.reset();
                 }
@@ -527,7 +527,7 @@ public class LimelightAuto extends OpMode {
             case shootThreeStartTip:
                 ballStop.setPosition(0.9);
 
-                if (pathTimer.seconds() > 1.5) {
+                if (pathTimer.seconds() > 1.2) {
                     currentState = AllAutoStates.shootThreeEndTip;
                     pathTimer.reset();
                 }
@@ -573,6 +573,7 @@ public class LimelightAuto extends OpMode {
                 break;
             case afterFlowerTwo:
                 frontRampPos(Shared.PosTypeRamp.UP, frontRamp);
+                intake.setPower(0);
                 follower.follow(fullParkingTip());
 
                 if (pathTimer.seconds() > 2) {
@@ -582,7 +583,7 @@ public class LimelightAuto extends OpMode {
                 }
                 break;
             case goToFullParkingTip:
-                FlywheelConstants.defaults(2900);
+                FlywheelConstants.defaults(3100);
                 FlywheelConstants.hoodAnglePos = 0;
                 ballStop.setPosition(0.9);
                 intake.setPower(-1);
@@ -624,7 +625,7 @@ public class LimelightAuto extends OpMode {
 
     // red scoring infront of flower constants for flywheel
     public void flowerPosFlywheel() {
-        FlywheelConstants.flywheelRPM = 2850;
+        FlywheelConstants.flywheelRPM = 2800;
         FlywheelConstants.hoodAnglePos = 0.025;
     }
 }
