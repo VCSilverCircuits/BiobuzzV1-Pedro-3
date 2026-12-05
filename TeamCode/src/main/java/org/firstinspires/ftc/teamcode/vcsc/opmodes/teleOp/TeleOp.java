@@ -13,10 +13,13 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorImplEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.vcsc.external.goBildaPrism.GoBildaPrismDriver;
 import org.firstinspires.ftc.teamcode.vcsc.subsystems.Shared;
@@ -160,9 +163,9 @@ public class TeleOp extends OpMode {
 
         // Flywheel ---------
         // Turn on flywheel velocity on start
-        FlywheelConstants.loop();
+        FlywheelConstants.loop(voltageSensor);
         flywheelRPM = FlywheelConstants.flywheelRPM;
-        flywheel.setVelocity(rpmToTPS(flywheelRPM));
+        flywheel.setVelocity(rpmToTPS(flywheelRPM) * (11 / voltageSensor.getVoltage()));
         p = FlywheelConstants.p;
         i = FlywheelConstants.i;
         d = FlywheelConstants.d;
@@ -241,7 +244,7 @@ public class TeleOp extends OpMode {
             if (snapshot != 0) {
                 snapshot = flywheelRPM;
             }
-            FlywheelConstants.defaults(snapshot + 50);
+            FlywheelConstants.flywheelRPM = snapshot + 50;
         } else {
             FlywheelConstants.defaults();
         }
@@ -274,13 +277,15 @@ public class TeleOp extends OpMode {
 
     private DcMotorEx intake;
     private DcMotorEx inner;
-    private DcMotorEx flywheel;
+    private DcMotorImplEx flywheel;
     private Servo ballStop;
     private Servo frontRamp;
     private Servo hoodAngle;
 
     private GoBildaPrismDriver ledStick;
     private GoBildaPinpointDriver pinpointDriver;
+
+    private VoltageSensor voltageSensor;
 
     public void hardwareMap() {
         frontRight = hardwareMap.get(DcMotorEx.class, "frontRight");
@@ -298,7 +303,9 @@ public class TeleOp extends OpMode {
         ledStick = hardwareMap.get(GoBildaPrismDriver.class, "ledStick");
         pinpointDriver = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
-        flywheel = hardwareMap.get(DcMotorEx.class, "scrimFlywheel");
+        flywheel = hardwareMap.get(DcMotorImplEx.class, "scrimFlywheel");
+
+        voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
     }
     // MAPPINGS ------------------------
 }

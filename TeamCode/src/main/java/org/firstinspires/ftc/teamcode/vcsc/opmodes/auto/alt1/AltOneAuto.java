@@ -20,6 +20,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.vcsc.external.goBildaPrism.GoBildaPrismDriver;
@@ -57,6 +58,8 @@ public class AltOneAuto extends OpMode {
 
     private Limelight3A limelight;
 
+    private VoltageSensor voltageSensor;
+
     public void hardwareMap() {
         frontRight = hardwareMap.get(DcMotorEx.class, "frontRight");
         frontLeft = hardwareMap.get(DcMotorEx.class, "frontLeft");
@@ -78,6 +81,8 @@ public class AltOneAuto extends OpMode {
         flywheel = hardwareMap.get(DcMotorEx.class, "scrimFlywheel");
 
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
+
+        voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
     }
     // MAPPINGS ------------------------
 
@@ -125,7 +130,7 @@ public class AltOneAuto extends OpMode {
     private final Pose shootTwoNoTipped = PoseConstants.p.of(57.2058, 8.0568, 90);
     private final Pose shootThreeTipStart = PoseConstants.p.of(9.6132, 49.1358, -180);
     private final Pose shootThreeTip = PoseConstants.p.of(34.7541, 127.8468, -45);
-    private final Pose fullParkingTip = PoseConstants.p.of(6.7219, 121.4064, 0);
+    private final Pose fullParkingTip = PoseConstants.p.of(6.7219, 120.4064, 0);
 
     private final Pose fullParkingTipControl1 = PoseConstants.p.of(33.6871, 98.4559, 0);
     private final Pose fullOfParkPathStart = PoseConstants.p.of(28.1865, 49.9137, 180);
@@ -211,7 +216,7 @@ public class AltOneAuto extends OpMode {
 
         currentState = AllAutoStates.startFlywheel;
 
-        FlywheelConstants.defaults(2950);
+        FlywheelConstants.defaults();
 
         ballStop.setPosition(0.7);
 
@@ -240,7 +245,7 @@ public class AltOneAuto extends OpMode {
 
         frontRampPos(Shared.PosTypeRamp.UP, frontRamp);
 
-        FlywheelConstants.defaults(2900);
+        FlywheelConstants.defaults();
 
         OdoAim.startOfAutonomous();
     }
@@ -254,7 +259,7 @@ public class AltOneAuto extends OpMode {
         updatePathState();
 
         flywheelRPM = FlywheelConstants.flywheelRPM;
-        flywheel.setVelocity(rpmToTPS(flywheelRPM));
+        flywheel.setVelocity(rpmToTPS(flywheelRPM) * (flywheel.getVelocity() / voltageSensor.getVoltage()));
         p = FlywheelConstants.p;
         i = FlywheelConstants.i;
         d = FlywheelConstants.d;
@@ -265,7 +270,9 @@ public class AltOneAuto extends OpMode {
         flywheelPIDF.f = f;
         hood.setPosition(FlywheelConstants.hoodAnglePos);
         flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, flywheelPIDF);
+        FlywheelConstants.loop(voltageSensor);
 
+        telemetry.addData("Flywheel Velocity", flywheel.getVelocity());
         telemetry.addData("Match Timer", matchTimer.seconds());
         telemetry.addData("isTipped", isTipped);
         telemetry.addData("Pose", follower.pose());
@@ -279,7 +286,7 @@ public class AltOneAuto extends OpMode {
             case startFlywheel:
                 ballStop.setPosition(0.7);
 
-                FlywheelConstants.defaults(2900);
+                FlywheelConstants.defaults();
 
                 if (pathTimer.seconds() > 2) {
                     intake.setPower(-1);
@@ -296,7 +303,7 @@ public class AltOneAuto extends OpMode {
                 intake.setPower(-1);
                 inner.setPower(-1);
 
-                FlywheelConstants.defaults(2900);
+                FlywheelConstants.defaults();
 
                 if (pathTimer.seconds() > 2) {
                     currentState = AllAutoStates.endShootOne;
@@ -306,7 +313,7 @@ public class AltOneAuto extends OpMode {
             case endShootOne:
                 ballStop.setPosition(0.7);
 
-                FlywheelConstants.defaults(2900);
+                FlywheelConstants.defaults();
 
                 inner.setPower(0);
                 intake.setPower(1);
@@ -586,13 +593,14 @@ public class AltOneAuto extends OpMode {
                 follower.follow(shootThreeTip());
 
                 if (pathTimer.seconds() > 2) {
-                    FlywheelConstants.defaults(2900);
+                    FlywheelConstants.defaults();
                     currentState = AllAutoStates.goToFullParkingTip;
                     pathTimer.reset();
                 }
                 break;
             case goToFullParkingTip:
-                FlywheelConstants.defaults(3200);
+                FlywheelConstants.defaults();
+                FlywheelConstants.flywheelRPM = 3100;
                 FlywheelConstants.hoodAnglePos = 0.03;
                 ballStop.setPosition(0.9);
                 intake.setPower(-1);
@@ -631,7 +639,7 @@ public class AltOneAuto extends OpMode {
 
     @Override
     public void stop() {
-        FlywheelConstants.defaults(2950);
+        FlywheelConstants.defaults();
     }
 
     // red scoring infront of flower constants for flywheel

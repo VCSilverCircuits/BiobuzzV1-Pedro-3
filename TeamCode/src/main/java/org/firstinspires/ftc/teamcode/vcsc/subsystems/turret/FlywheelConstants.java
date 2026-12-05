@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.vcsc.subsystems.turret;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 @Configurable
 public class FlywheelConstants {
@@ -12,21 +13,20 @@ public class FlywheelConstants {
     public static double hoodAnglePos = 0;
 
     private static boolean isAuto = false;
+    // for panels
+    // true means change, false means don't change
+    public static boolean shouldVoltageAffect = true;
 
     public static void defaults() {
-        FlywheelConstants.defaults(3000);
-    }
-
-    public static void defaults(double rpm) {
         double p = 39.5;
         double i = 0;
         double d = 34;
         double f = 23;
-        double flywheelRPM = rpm;
+        double flywheelRPM = 3000;
         double hoodAnglePos = 0;
     }
 
-    public static void loop() {
+    public static void loop(VoltageSensor voltSensor) {
         // update pidf and flywheel depending on robot pos and best place to put it
     }
 

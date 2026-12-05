@@ -20,6 +20,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.vcsc.external.goBildaPrism.GoBildaPrismDriver;
@@ -54,6 +55,8 @@ public class LimelightAuto extends OpMode {
 
     private Limelight3A limelight;
 
+    private VoltageSensor voltageSensor;
+
     public void hardwareMap() {
         frontRight = hardwareMap.get(DcMotorEx.class, "frontRight");
         frontLeft = hardwareMap.get(DcMotorEx.class, "frontLeft");
@@ -75,6 +78,8 @@ public class LimelightAuto extends OpMode {
         flywheel = hardwareMap.get(DcMotorEx.class, "scrimFlywheel");
 
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
+
+        voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
     }
     // MAPPINGS ------------------------
 
@@ -202,7 +207,7 @@ public class LimelightAuto extends OpMode {
 
         currentState = AllAutoStates.startFlywheel;
 
-        FlywheelConstants.defaults(2950);
+        FlywheelConstants.defaults();
 
         ballStop.setPosition(0.7);
 
@@ -231,7 +236,7 @@ public class LimelightAuto extends OpMode {
 
         frontRampPos(Shared.PosTypeRamp.UP, frontRamp);
 
-        FlywheelConstants.defaults(2900);
+        FlywheelConstants.defaults();
 
         OdoAim.startOfAutonomous();
     }
@@ -245,7 +250,7 @@ public class LimelightAuto extends OpMode {
         updatePathState();
 
         flywheelRPM = FlywheelConstants.flywheelRPM;
-        flywheel.setVelocity(rpmToTPS(flywheelRPM));
+        flywheel.setVelocity(rpmToTPS(flywheelRPM) * (flywheel.getVelocity() / voltageSensor.getVoltage()));
         p = FlywheelConstants.p;
         i = FlywheelConstants.i;
         d = FlywheelConstants.d;
@@ -256,7 +261,9 @@ public class LimelightAuto extends OpMode {
         flywheelPIDF.f = f;
         hood.setPosition(FlywheelConstants.hoodAnglePos);
         flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, flywheelPIDF);
+        FlywheelConstants.loop(voltageSensor);
 
+        telemetry.addData("Flywheel Velocity", flywheel.getVelocity());
         telemetry.addData("Match Timer", matchTimer.seconds());
         telemetry.addData("isTipped", isTipped);
         telemetry.addData("Pose", follower.pose());
@@ -270,7 +277,7 @@ public class LimelightAuto extends OpMode {
             case startFlywheel:
                 ballStop.setPosition(0.7);
 
-                FlywheelConstants.defaults(2900);
+                FlywheelConstants.defaults();
 
                 if (pathTimer.seconds() > 2) {
                     intake.setPower(-1);
@@ -287,7 +294,7 @@ public class LimelightAuto extends OpMode {
                 intake.setPower(-1);
                 inner.setPower(-1);
 
-                FlywheelConstants.defaults(2900);
+                FlywheelConstants.defaults();
 
                 if (pathTimer.seconds() > 2) {
                     currentState = AllAutoStates.endShootOne;
@@ -297,7 +304,7 @@ public class LimelightAuto extends OpMode {
             case endShootOne:
                 ballStop.setPosition(0.7);
 
-                FlywheelConstants.defaults(2900);
+                FlywheelConstants.defaults();
 
                 inner.setPower(0);
                 intake.setPower(1);
@@ -577,13 +584,14 @@ public class LimelightAuto extends OpMode {
                 follower.follow(fullParkingTip());
 
                 if (pathTimer.seconds() > 2) {
-                    FlywheelConstants.defaults(2900);
+                    FlywheelConstants.defaults();
                     currentState = AllAutoStates.goToFullParkingTip;
                     pathTimer.reset();
                 }
                 break;
             case goToFullParkingTip:
-                FlywheelConstants.defaults(3100);
+                FlywheelConstants.defaults();
+                FlywheelConstants.flywheelRPM = 3100;
                 FlywheelConstants.hoodAnglePos = 0;
                 ballStop.setPosition(0.9);
                 intake.setPower(-1);
@@ -620,7 +628,7 @@ public class LimelightAuto extends OpMode {
 
     @Override
     public void stop() {
-        FlywheelConstants.defaults(2950);
+        FlywheelConstants.defaults();
     }
 
     // red scoring infront of flower constants for flywheel

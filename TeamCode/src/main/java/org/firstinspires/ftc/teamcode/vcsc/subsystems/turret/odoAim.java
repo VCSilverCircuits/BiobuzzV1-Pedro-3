@@ -126,7 +126,7 @@ public class odoAim {
         // sets the servo angle and prevents the servo from moving past its limits
         if (!isManualMode) {
             //if (this.targetServoHeading <= MAX_SERVO_RADIANS && this.targetServoHeading >= MIN_SERVO_RADIANS) {
-            if (Math.abs(turretHeadingRight.getPosition() - convertToServoRotations(targetTurretHeading)) > 0.01) {
+            if (Math.abs(turretHeadingRight.getPosition() - convertToServoRotations(targetTurretHeading)) > 0.05) {
                 turretHeadingRight.setPosition(convertToServoRotations(this.targetServoHeading));
                 turretHeadingLeft.setPosition(convertToServoRotations(this.targetServoHeading));
             }
