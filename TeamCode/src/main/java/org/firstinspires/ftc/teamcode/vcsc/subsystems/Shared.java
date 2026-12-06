@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.vcsc.subsystems;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -9,6 +10,7 @@ import org.firstinspires.ftc.teamcode.vcsc.external.goBildaPrism.PrismAnimations
 import org.firstinspires.ftc.teamcode.vcsc.subsystems.alliance.AllianceColor;
 import org.firstinspires.ftc.teamcode.vcsc.subsystems.posesystems.PoseConstants;
 
+@Configurable
 public class Shared {
     public static double rpmToTPS(double rpm) {
         final double TICKS_PER_REVOLUTION = 28.0;
@@ -62,5 +64,19 @@ public class Shared {
         }
     }
 
+    public enum StateOfStop {
+        OPEN,
+        CLOSE
+    }
 
+    public static void ballStop(StateOfStop state, Servo servo) {
+        switch (state) {
+            case OPEN:
+                servo.setPosition(0.9);
+                break;
+            case CLOSE:
+                servo.setPosition(0.68);
+                break;
+        }
+    }
 }

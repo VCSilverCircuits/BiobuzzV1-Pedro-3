@@ -18,6 +18,7 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorImplEx;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -42,7 +43,7 @@ public class LimelightAuto extends OpMode {
 
     private DcMotorEx intake;
     private DcMotorEx inner;
-    private DcMotorEx flywheel;
+    private DcMotorImplEx flywheel;
 
     /*private Servo turretRight;
     private Servo turretLeft;*/
@@ -75,7 +76,7 @@ public class LimelightAuto extends OpMode {
         ledStick = hardwareMap.get(GoBildaPrismDriver.class, "ledStick");
         pinpointDriver = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
-        flywheel = hardwareMap.get(DcMotorEx.class, "scrimFlywheel");
+        flywheel = hardwareMap.get(DcMotorImplEx.class, "scrimFlywheel");
 
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
@@ -207,9 +208,10 @@ public class LimelightAuto extends OpMode {
 
         currentState = AllAutoStates.startFlywheel;
 
+        FlywheelConstants.setIsAuto(true);
         FlywheelConstants.defaults();
 
-        ballStop.setPosition(0.7);
+        Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
         isTipped = false;
 
@@ -250,7 +252,7 @@ public class LimelightAuto extends OpMode {
         updatePathState();
 
         flywheelRPM = FlywheelConstants.flywheelRPM;
-        flywheel.setVelocity(rpmToTPS(flywheelRPM) * (flywheel.getVelocity() / voltageSensor.getVoltage()));
+        flywheel.setVelocity(rpmToTPS(flywheelRPM));
         p = FlywheelConstants.p;
         i = FlywheelConstants.i;
         d = FlywheelConstants.d;
@@ -275,7 +277,7 @@ public class LimelightAuto extends OpMode {
         // State machine
         switch (currentState) {
             case startFlywheel:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 FlywheelConstants.defaults();
 
@@ -285,7 +287,7 @@ public class LimelightAuto extends OpMode {
                 }
 
                 if (pathTimer.seconds() > 2.5) {
-                    ballStop.setPosition(0.9);
+                    Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
                     currentState = AllAutoStates.startShootOne;
                     pathTimer.reset();
                 }
@@ -295,6 +297,7 @@ public class LimelightAuto extends OpMode {
                 inner.setPower(-1);
 
                 FlywheelConstants.defaults();
+                FlywheelConstants.flywheelRPM = 2800;
 
                 if (pathTimer.seconds() > 2) {
                     currentState = AllAutoStates.endShootOne;
@@ -302,7 +305,7 @@ public class LimelightAuto extends OpMode {
                 }
                 break;
             case endShootOne:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 FlywheelConstants.defaults();
 
@@ -320,7 +323,7 @@ public class LimelightAuto extends OpMode {
 
                 follower.follow(goToIntake());
 
-                if (pathTimer.seconds() > 3) {
+                if (pathTimer.seconds() > 3.5) {
                     currentState = AllAutoStates.limelightPath;
                     pathTimer.reset();
                 }
@@ -347,10 +350,10 @@ public class LimelightAuto extends OpMode {
 
                         if (seenId == aprilTagIds) {
                             isTipped = false;
-                            ballStop.setPosition(0.7);
+                            Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
                         }
                     }
-                    ballStop.setPosition(0.7);
+                    Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
                     inner.setPower(0);
                     intake.setPower(0);
                     alreadyChecked = true;
@@ -381,13 +384,13 @@ public class LimelightAuto extends OpMode {
                 inner.setPower(0);
                 intake.setPower(0);
 
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
                 follower.follow(shootTwoNoTipped());
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 if (!follower.isBusy() || pathTimer.seconds() > 4) {
                     currentState = AllAutoStates.startShootTwoNoTip;
-                    ballStop.setPosition(0.7);
+                    Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
                     pathTimer.reset();
                 }
                 break;
@@ -396,15 +399,15 @@ public class LimelightAuto extends OpMode {
                     inner.setPower(-1);
                     intake.setPower(-1);
 
-                    ballStop.setPosition(0.9);
+                    Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
                 }
-                if (pathTimer.seconds() > 3) {
+                if (pathTimer.seconds() > 4) {
                     currentState = AllAutoStates.endShootTwoTip;
                     pathTimer.reset();
                 }
                 break;
             case endShootTwoTip:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 inner.setPower(0);
                 intake.setPower(0);
@@ -420,7 +423,7 @@ public class LimelightAuto extends OpMode {
                     intake.setPower(-1);
                 }
 
-                ballStop.setPosition(0.9);
+                Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
 
                 if (pathTimer.seconds() > 4) {
                     currentState = AllAutoStates.endShootTwoNoTip;
@@ -428,7 +431,7 @@ public class LimelightAuto extends OpMode {
                 }
                 break;
             case endShootTwoNoTip:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 inner.setPower(0);
                 intake.setPower(0);
@@ -474,7 +477,7 @@ public class LimelightAuto extends OpMode {
                 }
                 break;
             case shootThreeStartNoTip:
-                ballStop.setPosition(0.9);
+                Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
 
                 if (pathTimer.seconds() > 2) {
                     currentState = AllAutoStates.shootThreeEndNoTip;
@@ -482,7 +485,7 @@ public class LimelightAuto extends OpMode {
                 }
                 break;
             case shootThreeEndNoTip:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
                 frontRampPos(Shared.PosTypeRamp.DOWN, frontRamp);
                 if (pathTimer.seconds() > .5) {
                     currentState = AllAutoStates.grabFlowerTwoNoTip;
@@ -532,7 +535,7 @@ public class LimelightAuto extends OpMode {
                 }
                 break;
             case shootThreeStartTip:
-                ballStop.setPosition(0.9);
+                Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
 
                 if (pathTimer.seconds() > 1.2) {
                     currentState = AllAutoStates.shootThreeEndTip;
@@ -540,7 +543,7 @@ public class LimelightAuto extends OpMode {
                 }
                 break;
             case shootThreeEndTip:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 if (pathTimer.seconds() > 0.5) {
                     currentState = AllAutoStates.goToFlowerTwo;
@@ -591,13 +594,15 @@ public class LimelightAuto extends OpMode {
                 break;
             case goToFullParkingTip:
                 FlywheelConstants.defaults();
-                FlywheelConstants.flywheelRPM = 3100;
-                FlywheelConstants.hoodAnglePos = 0;
-                ballStop.setPosition(0.9);
+                FlywheelConstants.flywheelRPM = 2950;
+                FlywheelConstants.hoodAnglePos = 0.03;
+                if (pathTimer.seconds() > 1) {
+                    Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
+                }
                 intake.setPower(-1);
                 inner.setPower(-1);
 
-                if (pathTimer.seconds() > 3) {
+                if (pathTimer.seconds() > 4) {
                     currentState = AllAutoStates.end;
                     pathTimer.reset();
                 }
@@ -607,7 +612,7 @@ public class LimelightAuto extends OpMode {
 
                 intake.setPower(-1);
                 inner.setPower(-1);
-                ballStop.setPosition(0.9);
+                Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
 
                 if (pathTimer.seconds() > 5.5) {
                     currentState = AllAutoStates.end;
@@ -633,7 +638,7 @@ public class LimelightAuto extends OpMode {
 
     // red scoring infront of flower constants for flywheel
     public void flowerPosFlywheel() {
-        FlywheelConstants.flywheelRPM = 2800;
-        FlywheelConstants.hoodAnglePos = 0.025;
+        FlywheelConstants.flywheelRPM = 2750;
+        FlywheelConstants.hoodAnglePos = 0.03;
     }
 }

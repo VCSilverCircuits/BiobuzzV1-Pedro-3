@@ -104,7 +104,7 @@ public class TeleOp extends OpMode {
     @Override
     public void start() {
         frontRampPos(Shared.PosTypeRamp.UP, frontRamp);
-        ballStop.setPosition(0.7);
+        Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
         hoodAngle.setPosition(0.38);
 
@@ -135,25 +135,25 @@ public class TeleOp extends OpMode {
         // Actions ---------
         switch (currentActionB) {
             case INTAKING:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 intake.setPower(-1);
                 inner.setPower(-1);
                 break;
             case BACKSPIN:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 intake.setPower(1);
                 inner.setPower(-1);
                 break;
             case SHOOTING:
-                ballStop.setPosition(0.9);
+                Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
 
                 inner.setPower(-1);
                 intake.setPower(-1);
                 break;
             case IDLE:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 intake.setPower(0);
                 inner.setPower(0);
@@ -165,7 +165,7 @@ public class TeleOp extends OpMode {
         // Turn on flywheel velocity on start
         FlywheelConstants.loop(voltageSensor);
         flywheelRPM = FlywheelConstants.flywheelRPM;
-        flywheel.setVelocity(rpmToTPS(flywheelRPM) * (11 / voltageSensor.getVoltage()));
+        flywheel.setVelocity(rpmToTPS(flywheelRPM));
         p = FlywheelConstants.p;
         i = FlywheelConstants.i;
         d = FlywheelConstants.d;
@@ -240,11 +240,7 @@ public class TeleOp extends OpMode {
         }
         rpmWasLastPressed = gamepad1.a;
         if (rpmChange) {
-            double snapshot = 0;
-            if (snapshot != 0) {
-                snapshot = flywheelRPM;
-            }
-            FlywheelConstants.flywheelRPM = snapshot + 50;
+            FlywheelConstants.flywheelRPM =  2800;
         } else {
             FlywheelConstants.defaults();
         }

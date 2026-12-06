@@ -204,9 +204,10 @@ public class Alt2Auto extends OpMode {
 
         currentState = AllAutoStates.startFlywheel;
 
+        FlywheelConstants.setIsAuto(true);
         FlywheelConstants.defaults();
 
-        ballStop.setPosition(0.7);
+        Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
         isTipped = false;
 
@@ -247,7 +248,7 @@ public class Alt2Auto extends OpMode {
         updatePathState();
 
         flywheelRPM = FlywheelConstants.flywheelRPM;
-        flywheel.setVelocity(rpmToTPS(flywheelRPM) * (flywheel.getVelocity() / voltageSensor.getVoltage()));
+        flywheel.setVelocity(rpmToTPS(flywheelRPM));
         p = FlywheelConstants.p;
         i = FlywheelConstants.i;
         d = FlywheelConstants.d;
@@ -272,7 +273,7 @@ public class Alt2Auto extends OpMode {
         // State machine
         switch (currentState) {
             case startFlywheel:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 FlywheelConstants.defaults();
 
@@ -282,7 +283,7 @@ public class Alt2Auto extends OpMode {
                 }
 
                 if (pathTimer.seconds() > 2.5) {
-                    ballStop.setPosition(0.9);
+                    Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
                     currentState = AllAutoStates.startShootOne;
                     pathTimer.reset();
                 }
@@ -299,7 +300,7 @@ public class Alt2Auto extends OpMode {
                 }
                 break;
             case endShootOne:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 FlywheelConstants.defaults();
 
@@ -344,10 +345,10 @@ public class Alt2Auto extends OpMode {
 
                         if (seenId == aprilTagIds) {
                             isTipped = false;
-                            ballStop.setPosition(0.7);
+                            Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
                         }
                     }
-                    ballStop.setPosition(0.7);
+                    Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
                     inner.setPower(0);
                     intake.setPower(0);
                     alreadyChecked = true;
@@ -378,13 +379,13 @@ public class Alt2Auto extends OpMode {
                 inner.setPower(0);
                 intake.setPower(0);
 
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
                 follower.follow(shootTwoNoTipped());
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 if (!follower.isBusy() || pathTimer.seconds() > 4) {
                     currentState = AllAutoStates.startShootTwoNoTip;
-                    ballStop.setPosition(0.7);
+                    Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
                     pathTimer.reset();
                 }
                 break;
@@ -393,7 +394,7 @@ public class Alt2Auto extends OpMode {
                     inner.setPower(-1);
                     intake.setPower(-1);
 
-                    ballStop.setPosition(0.9);
+                    Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
                 }
                 if (pathTimer.seconds() > 3) {
                     currentState = AllAutoStates.endShootTwoTip;
@@ -401,7 +402,7 @@ public class Alt2Auto extends OpMode {
                 }
                 break;
             case endShootTwoTip:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 inner.setPower(0);
                 intake.setPower(0);
@@ -417,7 +418,7 @@ public class Alt2Auto extends OpMode {
                     intake.setPower(-1);
                 }
 
-                ballStop.setPosition(0.9);
+                Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
 
                 if (pathTimer.seconds() > 4) {
                     currentState = AllAutoStates.endShootTwoNoTip;
@@ -425,7 +426,7 @@ public class Alt2Auto extends OpMode {
                 }
                 break;
             case endShootTwoNoTip:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 inner.setPower(0);
                 intake.setPower(0);
@@ -471,7 +472,7 @@ public class Alt2Auto extends OpMode {
                 }
                 break;
             case shootThreeStartNoTip:
-                ballStop.setPosition(0.9);
+                Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
 
                 if (pathTimer.seconds() > 2) {
                     currentState = AllAutoStates.shootThreeEndNoTip;
@@ -479,7 +480,7 @@ public class Alt2Auto extends OpMode {
                 }
                 break;
             case shootThreeEndNoTip:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
                 frontRampPos(Shared.PosTypeRamp.DOWN, frontRamp);
                 if (pathTimer.seconds() > .5) {
                     currentState = AllAutoStates.grabFlowerTwoNoTip;
@@ -508,7 +509,7 @@ public class Alt2Auto extends OpMode {
                 }
                 break;
             case getFromFlower:
-                ballStop.setPosition(0.9);
+                Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
 
                 intake.setPower(-1);
                 inner.setPower(-1);
@@ -531,7 +532,7 @@ public class Alt2Auto extends OpMode {
                 }
                 break;
             case shootThreeStartTip:
-                ballStop.setPosition(0.9);
+                Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
 
                 if (pathTimer.seconds() > 1.2) {
                     currentState = AllAutoStates.shootThreeEndTip;
@@ -539,7 +540,7 @@ public class Alt2Auto extends OpMode {
                 }
                 break;
             case shootThreeEndTip:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 if (pathTimer.seconds() > 0.5) {
                     currentState = AllAutoStates.goToFlowerTwo;
@@ -592,7 +593,7 @@ public class Alt2Auto extends OpMode {
                 FlywheelConstants.defaults();
                 FlywheelConstants.flywheelRPM = 3100;
                 FlywheelConstants.hoodAnglePos = 0;
-                ballStop.setPosition(0.9);
+                Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
                 intake.setPower(-1);
                 inner.setPower(-1);
 
@@ -606,7 +607,7 @@ public class Alt2Auto extends OpMode {
 
                 intake.setPower(-1);
                 inner.setPower(-1);
-                ballStop.setPosition(0.9);
+                Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
 
                 if (pathTimer.seconds() > 5.5) {
                     currentState = AllAutoStates.end;
