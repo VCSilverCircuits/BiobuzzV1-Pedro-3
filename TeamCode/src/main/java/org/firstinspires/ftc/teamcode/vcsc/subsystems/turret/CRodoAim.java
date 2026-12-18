@@ -14,7 +14,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.vcsc.subsystems.alliance.AllianceColor;
 
 // NOTE: I wrote most of this at 1AM, so the names of some variables may need to be changed to make more sense
-@Configurable
 public class CRodoAim {
     private Servo turretHeadingRight;
     private Servo turretHeadingLeft;

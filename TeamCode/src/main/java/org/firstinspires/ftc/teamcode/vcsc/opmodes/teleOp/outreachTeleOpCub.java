@@ -17,7 +17,6 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp(name = "outreachTeleOpCub")
 @Disabled
-@Configurable
 public class outreachTeleOpCub extends OpMode {
     private Follower follower;
 

@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.vcsc.opmodes.teleOp;
 
 import static org.firstinspires.ftc.teamcode.vcsc.subsystems.Shared.SnakeColors;
+import static org.firstinspires.ftc.teamcode.vcsc.subsystems.Shared.frontRampPos;
 import static org.firstinspires.ftc.teamcode.vcsc.subsystems.Shared.rpmToTPS;
 
 import com.bylazar.configurables.annotations.Configurable;
@@ -12,12 +13,16 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorImplEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.vcsc.external.goBildaPrism.GoBildaPrismDriver;
+import org.firstinspires.ftc.teamcode.vcsc.subsystems.Shared;
 import org.firstinspires.ftc.teamcode.vcsc.subsystems.alliance.currentAlliance;
 import org.firstinspires.ftc.teamcode.vcsc.subsystems.posesystems.PoseConstants;
 import org.firstinspires.ftc.teamcode.vcsc.subsystems.posesystems.PoseStorage;
@@ -36,6 +41,9 @@ public class TeleOp extends OpMode {
 
     private boolean rampToggle;
     private boolean rampWasLastPressed;
+
+    private boolean rpmChange;
+    private boolean rpmWasLastPressed;
 
     private boolean aimWasLastPressed;
     private boolean odoAimToggle;
@@ -67,6 +75,7 @@ public class TeleOp extends OpMode {
         OdoAim.auto();
 
         FlywheelConstants.setIsAuto(false);
+        FlywheelConstants.defaults();
 
         if (PoseStorage.autoEnd != null) {
             follower.setPose(PoseStorage.autoEnd);
@@ -94,7 +103,8 @@ public class TeleOp extends OpMode {
 
     @Override
     public void start() {
-        frontRamp.setPosition(1);
+        frontRampPos(Shared.PosTypeRamp.UP, frontRamp);
+        Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
         hoodAngle.setPosition(0.38);
 
@@ -114,7 +124,7 @@ public class TeleOp extends OpMode {
         follower.manual(
                 -gamepad1.left_stick_y,
                 -gamepad1.left_stick_x,
-                -gamepad1.right_stick_x * 0.5
+                -gamepad1.right_stick_x * 1.2
         );
 
         follower.update();
@@ -125,25 +135,25 @@ public class TeleOp extends OpMode {
         // Actions ---------
         switch (currentActionB) {
             case INTAKING:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 intake.setPower(-1);
                 inner.setPower(-1);
                 break;
             case BACKSPIN:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 intake.setPower(1);
                 inner.setPower(-1);
                 break;
             case SHOOTING:
-                ballStop.setPosition(0.9);
+                Shared.ballStop(Shared.StateOfStop.OPEN, ballStop);
 
                 inner.setPower(-1);
-                intake.setPower(0);
+                intake.setPower(-1);
                 break;
             case IDLE:
-                ballStop.setPosition(0.7);
+                Shared.ballStop(Shared.StateOfStop.CLOSE, ballStop);
 
                 intake.setPower(0);
                 inner.setPower(0);
@@ -153,7 +163,7 @@ public class TeleOp extends OpMode {
 
         // Flywheel ---------
         // Turn on flywheel velocity on start
-        FlywheelConstants.loop();
+        FlywheelConstants.loop(voltageSensor);
         flywheelRPM = FlywheelConstants.flywheelRPM;
         flywheel.setVelocity(rpmToTPS(flywheelRPM));
         p = FlywheelConstants.p;
@@ -205,9 +215,9 @@ public class TeleOp extends OpMode {
         }
         rampWasLastPressed = gamepad1.y;
         if (rampToggle) {
-            frontRamp.setPosition(0.4);
+            frontRampPos(Shared.PosTypeRamp.DOWN, frontRamp);
         } else {
-            frontRamp.setPosition(0.9);
+            frontRampPos(Shared.PosTypeRamp.UP, frontRamp);
         }
 
         if (gamepad1.dpad_up && !aimWasLastPressed) {
@@ -224,6 +234,16 @@ public class TeleOp extends OpMode {
             follower.setPose(PoseConstants.p.of(2, 61, 270));
         }
         recalLastPressed = gamepad1.dpad_down;
+
+        if (gamepad1.a && !rpmWasLastPressed) {
+            rpmChange = !rpmChange;
+        }
+        rpmWasLastPressed = gamepad1.a;
+        if (rpmChange) {
+            FlywheelConstants.flywheelRPM =  2800;
+        } else {
+            FlywheelConstants.defaults();
+        }
         // Controls ---------
 
         // Telemetry ---------
@@ -253,13 +273,15 @@ public class TeleOp extends OpMode {
 
     private DcMotorEx intake;
     private DcMotorEx inner;
-    private DcMotorEx flywheel;
+    private DcMotorImplEx flywheel;
     private Servo ballStop;
     private Servo frontRamp;
     private Servo hoodAngle;
 
     private GoBildaPrismDriver ledStick;
     private GoBildaPinpointDriver pinpointDriver;
+
+    private VoltageSensor voltageSensor;
 
     public void hardwareMap() {
         frontRight = hardwareMap.get(DcMotorEx.class, "frontRight");
@@ -277,7 +299,9 @@ public class TeleOp extends OpMode {
         ledStick = hardwareMap.get(GoBildaPrismDriver.class, "ledStick");
         pinpointDriver = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
-        flywheel = hardwareMap.get(DcMotorEx.class, "scrimFlywheel");
+        flywheel = hardwareMap.get(DcMotorImplEx.class, "scrimFlywheel");
+
+        voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
     }
     // MAPPINGS ------------------------
 }
