@@ -37,10 +37,13 @@ public class odoAim {
 
     private double targetTurretHeading = 0;
     private double targetServoHeading = 0;
-    private static double MIN_SERVO_RADIANS = -2.56; // current range of the servos (NOT THE TURRET) are -177.5 to 177.5 degrees
-    private static double MAX_SERVO_RADIANS = 2.56; //old: 2.52
+    private static double turretVelocityOffsetX;
+    private static double turretVelocityOffsetY;
+    private static double VELOCITY_OFFSET_MULTIPLIER = 0;
+    private static double MIN_SERVO_RADIANS = -2.56; // current range of the servos
+    private static double MAX_SERVO_RADIANS = 2.56;
 
-    private static double TURRET_GEAR_TO_SERVO_RATIO = 167.0 / 240.0; // TODO: replace 1/1 with (turret gear teeth) / (servo gear teeth)
+    private static double TURRET_GEAR_TO_SERVO_RATIO = 167.0 / 240.0;
 
     private boolean isManualMode; // TODO: add a manual mode toggle bound to second controller for backup if automatic tracking fails
 
@@ -107,9 +110,13 @@ public class odoAim {
         // changes the target to either the scoring side or the audience side depending on what side our robot is on
         this.targetPose = this.follower.pose().y() > 72 ? scoringTargetPose : audienceTargetPose;
 
-        // converts PedroPathing coordinates into robot relative coordinates
-        double robotRelativeTargetX = this.targetPose.x() - this.follower.pose().x();
-        double robotRelativeTargetY = this.targetPose.y() - this.follower.pose().y();
+        // converts PedroPathing coordinates into robot relative coordinates and adds a velocity offset for predictive tracking
+
+        turretVelocityOffsetX =  follower.velocity().vx * VELOCITY_OFFSET_MULTIPLIER;
+        turretVelocityOffsetX =  follower.velocity().vy * VELOCITY_OFFSET_MULTIPLIER;
+
+        double robotRelativeTargetX = this.targetPose.x() - this.follower.pose().x() + turretVelocityOffsetX;
+        double robotRelativeTargetY = this.targetPose.y() - this.follower.pose().y() + turretVelocityOffsetY;
 
         // calculates the angle needed to rotate the turret to those coordinates
         double robotRelativeTargetAngle = Math.atan2(robotRelativeTargetY, robotRelativeTargetX);
